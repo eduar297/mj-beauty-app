@@ -196,11 +196,12 @@ details[open] > summary > svg { transform: rotate(90deg); }
   animation: seasonBob 1.3s ease-in-out infinite;
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18));
 }
+/* De derecha a izquierda, que es hacia donde miran los renos. */
 @keyframes seasonFly {
-  0%        { transform: translateX(-30vw); opacity: 0; }
+  0%        { transform: translateX(calc(100vw + 40px)); opacity: 0; }
   4%        { opacity: 1; }
   46%       { opacity: 1; }
-  50%, 100% { transform: translateX(125vw); opacity: 0; }
+  50%, 100% { transform: translateX(calc(-100% - 60px)); opacity: 0; }
 }
 @keyframes seasonWave {
   0%, 100% { transform: translateY(0); }
@@ -237,10 +238,10 @@ details[open] > summary > svg { transform: rotate(90deg); }
 }
 @keyframes seasonHandWave { from { transform: rotate(-14deg); } to { transform: rotate(22deg); } }
 
-/* Estela de chispas doradas que se quedan atrás y se apagan */
+/* Estela de chispas doradas: salen por detrás del trineo (a la derecha) y se apagan */
 .season-sparkles {
   position: absolute;
-  left: 4px;
+  right: 4px;
   top: 34%;
   width: 0;
   height: 26px;
@@ -256,7 +257,7 @@ details[open] > summary > svg { transform: rotate(90deg); }
 }
 @keyframes seasonSparkle {
   from { transform: translate(0, 0) scale(1); opacity: 1; }
-  to   { transform: translate(-70px, 10px) scale(0.2) rotate(120deg); opacity: 0; }
+  to   { transform: translate(70px, 10px) scale(0.2) rotate(120deg); opacity: 0; }
 }
 
 /* Regalo que se suelta a mitad del vuelo (mismo ciclo que el trineo) */
@@ -273,8 +274,8 @@ details[open] > summary > svg { transform: rotate(90deg); }
 @keyframes seasonGiftDrop {
   0%, 20%   { transform: translate(0, 0) rotate(0); opacity: 0; }
   21%       { opacity: 1; }
-  33%       { transform: translate(-40px, 45vh) rotate(260deg); opacity: 1; }
-  36%, 100% { transform: translate(-46px, 52vh) rotate(300deg); opacity: 0; }
+  33%       { transform: translate(40px, 45vh) rotate(-260deg); opacity: 1; }
+  36%, 100% { transform: translate(46px, 52vh) rotate(-300deg); opacity: 0; }
 }
 
 /* Santa que se asoma por abajo a la izquierda, saluda y se esconde */

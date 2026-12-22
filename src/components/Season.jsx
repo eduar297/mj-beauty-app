@@ -126,11 +126,12 @@ export function SantaHat({ size = 34, className = '' }) {
   );
 }
 
-/** Reno al galope (silueta), mirando a la derecha. Las patas se mueven
+/** Reno al galope (silueta). Dibujado mirando a la derecha y volteado para
+ *  que mire a la izquierda, hacia donde vuela el trineo. Las patas se mueven
  *  por pares desfasados; `nose` = Rudolph con la nariz roja que brilla. */
 function Deer({ x = 0, nose = false, phase = 0 }) {
   return (
-    <g transform={`translate(${x} 14)`}>
+    <g transform={`translate(${x + 46} 14) scale(-1 1)`}>
       <g fill="#2a1f1a">
         <path className="season-leg" style={{ animationDelay: `${phase}s` }} d="M11 18l-6 12 2.6 1.6 6-10z" />
         <path className="season-leg alt" style={{ animationDelay: `${phase}s` }} d="M15.5 19l-1.2 12h3.2l1.4-11z" />
@@ -149,7 +150,7 @@ function Deer({ x = 0, nose = false, phase = 0 }) {
   );
 }
 
-/** Trineo de Santa que cruza la parte alta de la pantalla cada tanto: renos
+/** Trineo de Santa que cruza la parte alta de la pantalla (de derecha a izquierda): renos
  *  al galope, Rudolph con la nariz encendida, Santa saludando, estela de
  *  chispas y un regalo que cae a mitad de camino. Fijo, no intercepta clics. */
 export function Sleigh() {
@@ -163,10 +164,11 @@ export function Sleigh() {
           ))}
         </span>
         <svg viewBox="0 0 190 62">
-          <Deer x={0} phase={0.12} />
-          <Deer x={48} nose />
+          {/* vuela hacia la izquierda: Rudolph va primero */}
+          <Deer x={0} nose />
+          <Deer x={48} phase={0.12} />
           {/* riendas */}
-          <path d="M44 20h10M92 22h16" stroke="#2a1f1a" strokeWidth="1.3" fill="none" />
+          <path d="M44 20h10M92 22L117 31" stroke="#2a1f1a" strokeWidth="1.3" fill="none" />
           {/* trineo */}
           <path d="M118 48c0-9 5-13 14-13h28c6 0 9 3 9 9v4h-51z" fill="#c62a3b" />
           <path d="M133 38h26v4h-26z" fill="#e0b64b" />
@@ -186,7 +188,9 @@ export function Sleigh() {
             <path d="M126 30l-6-9" stroke="#c62a3b" strokeWidth="3.4" strokeLinecap="round" />
             <circle cx="119.5" cy="20" r="2.3" fill="#fdf8f4" />
           </g>
-          <path d="M136 32l8-4" stroke="#f3d9c0" strokeWidth="3.4" strokeLinecap="round" />
+          {/* mano que sujeta las riendas, hacia delante */}
+          <path d="M126 33l-8-2" stroke="#c62a3b" strokeWidth="3.4" strokeLinecap="round" />
+          <circle cx="117" cy="31" r="2" fill="#fdf8f4" />
         </svg>
         {/* regalo que se suelta a mitad de vuelo */}
         <svg className="season-gift" viewBox="0 0 20 20">
