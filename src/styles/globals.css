@@ -172,26 +172,20 @@ details[open] > summary > svg { transform: rotate(90deg); }
   50%      { opacity: 0.22; }
 }
 
-/* Trineo: cruza la franja alta de las páginas públicas de derecha a izquierda
-   cada ~28 s, ondulando y cabeceando. Fijo, bajo los modales, sin clics.
-   --sw = ancho del trineo; el regalo lo usa para compensar el avance. */
+/* Trineo: lo mueve JS (Web Animations) a ratos al azar, con altura y sentido
+   al azar. Fijo, bajo los modales, sin clics. Invisible entre vuelos.
+   data-dir="1" = vuela hacia la derecha: se voltea el dibujo. */
 .season-sleigh {
   --sw: clamp(170px, 30vw, 320px);
   position: fixed;
-  top: clamp(70px, 13vh, 130px);
+  top: 14vh;
   left: 0;
   pointer-events: none;
   z-index: 44;
   opacity: 0;
-  animation: seasonFly 28s linear 3s infinite;
   will-change: transform;
 }
-@keyframes seasonFly {
-  0%        { transform: translateX(calc(100vw + 40px)); opacity: 0; }
-  4%        { opacity: 1; }
-  46%       { opacity: 1; }
-  50%, 100% { transform: translateX(calc(-1 * var(--sw) - 60px)); opacity: 0; }
-}
+.season-sleigh[data-dir="1"] .season-sleigh-flip { transform: scaleX(-1); }
 .season-sleigh-wave {
   position: relative;
   width: var(--sw);
@@ -295,40 +289,42 @@ details[open] > summary > svg { transform: rotate(90deg); }
   to   { transform: translate(95px, 14px) scale(0.15) rotate(160deg); opacity: 0; }
 }
 
-/* Regalo en paracaídas: se suelta en el saco, abre el paracaídas y baja
-   meciéndose. Va dentro del trineo, así que compensa su avance para quedarse
-   casi quieto en horizontal (D = recorrido total del trineo). */
+/* Punto del saco desde donde caen los regalitos */
+.season-sack-mark { position: absolute; left: 87%; top: 36%; width: 0; height: 0; }
+
+/* Regalito en paracaídas: cae primero un poco, abre el paracaídas y baja
+   despacio meciéndose, con algo de viento. Tamaño, color, duración y deriva
+   llegan al azar por variables. */
 .season-gift {
-  --d: calc(100vw + 100px + var(--sw));
-  position: absolute;
-  left: 84%;
-  top: 22%;
-  width: clamp(24px, 3.4vw, 36px);
-  opacity: 0;
-  animation: seasonGiftDrop 28s linear 3s infinite;
+  position: fixed;
+  width: var(--gw);
+  margin-left: calc(var(--gw) / -2);
+  pointer-events: none;
+  z-index: 44;
+  animation: seasonGiftFall var(--gd) linear forwards;
 }
 .season-gift svg { display: block; width: 100%; height: auto; overflow: visible; }
-@keyframes seasonGiftDrop {
-  0%, 20%   { transform: translate(0, 0); opacity: 0; }
-  21%       { transform: translate(calc(var(--d) * 0.02), 6px); opacity: 1; }
-  28%       { transform: translate(calc(var(--d) * 0.13), 22vh); opacity: 1; }
-  36%       { transform: translate(calc(var(--d) * 0.27), 50vh); opacity: 1; }
-  39%, 100% { transform: translate(calc(var(--d) * 0.31), 58vh); opacity: 0; }
+@keyframes seasonGiftFall {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  4%   { opacity: 1; }
+  10%  { transform: translate(calc(var(--gx) * 0.05), 46px); }
+  90%  { opacity: 1; }
+  100% { transform: translate(var(--gx), var(--fall)); opacity: 0; }
 }
 .season-gift-sway {
   transform-origin: 50% 0;
-  animation: seasonGiftSway 1.5s ease-in-out infinite alternate;
+  animation: seasonGiftSway var(--gs) ease-in-out infinite alternate;
 }
-@keyframes seasonGiftSway { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
+@keyframes seasonGiftSway { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
 .season-chute {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  transform: scale(0.1, 0);
-  animation: seasonChute 28s ease-out 3s infinite;
+  animation: seasonChuteOpen 0.7s ease-out 0.4s both;
 }
-@keyframes seasonChute {
-  0%, 21%   { transform: scale(0.1, 0); }
-  24%, 100% { transform: scale(1, 1); }
+@keyframes seasonChuteOpen {
+  from { transform: scale(0.1, 0); }
+  70%  { transform: scale(1.15, 1.05); }
+  to   { transform: scale(1, 1); }
 }
 
 /* Santa que se asoma por abajo a la izquierda, saluda y se esconde */
@@ -405,7 +401,7 @@ details[open] > summary > svg { transform: rotate(90deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .season-snow, .season-sleigh, .season-peek { display: none; }
+  .season-snow, .season-sleigh, .season-peek, .season-gift { display: none; }
 }
 
 /* Bolas colgando del borde de una sección */

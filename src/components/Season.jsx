@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getSeason, resolveSeason, SEASONS } from '../lib/season';
 import { api_settings } from '../lib/api';
 
@@ -185,30 +185,126 @@ function Deer({ x, y, nose = false, delay = 0 }) {
   );
 }
 
-/** Trineo de Santa que cruza la franja alta de las páginas públicas, de
- *  derecha a izquierda: dos renos al galope (Rudolph delante con la nariz
- *  encendida), Santa saludando con las riendas en la otra mano, saco con
- *  regalos, estela de chispas y un regalo que baja en paracaídas.
+const rand = (min, max) => min + Math.random() * (max - min);
+
+// Colores de los regalitos: caja, cinta y paracaídas.
+const GIFT_STYLES = [
+  { box: '#e8649a', ribbon: '#f0c24b', chute: '#f6a5c0' },
+  { box: '#3b82f6', ribbon: '#ffffff', chute: '#9cc3ff' },
+  { box: '#2f9e5e', ribbon: '#e3263b', chute: '#a7e3bf' },
+  { box: '#f0b429', ribbon: '#c62a3b', chute: '#ffe08a' },
+  { box: '#8b5cf6', ribbon: '#f0c24b', chute: '#d3c2ff' },
+  { box: '#e3263b', ribbon: '#ffffff', chute: '#ffb3b3' },
+];
+
+/** Regalito que baja en paracaídas desde donde lo soltó el trineo. */
+function ParachuteGift({ gift, onDone }) {
+  const c = GIFT_STYLES[gift.style];
+  return (
+    <div className="season-gift" aria-hidden="true"
+      onAnimationEnd={e => e.animationName === 'seasonGiftFall' && onDone(gift.id)}
+      style={{
+        left: gift.x, top: gift.y,
+        '--gw': `${gift.size}px`, '--gd': `${gift.dur}ms`, '--gx': `${gift.drift}px`,
+        '--fall': `${gift.fall}px`, '--gs': `${gift.sway}ms`,
+      }}>
+      <div className="season-gift-sway">
+        <svg viewBox="0 0 40 56">
+          <g className="season-chute">
+            <path d="M4 20 C4 8 12 2 20 2 C28 2 36 8 36 20 C32 17 28 17 24 20 C22 17 18 17 16 20 C12 17 8 17 4 20 Z" fill="#fff" />
+            <path d="M16 20 C15 10 17 4 20 2 C23 4 25 10 24 20 C22 17 18 17 16 20 Z" fill={c.chute} />
+            <path d="M5 20 L14 38 M20 20 V38 M35 20 L26 38" stroke="#b9a99a" strokeWidth="0.8" />
+          </g>
+          <rect x="12" y="38" width="16" height="14" rx="1.5" fill={c.box} />
+          <path d="M20 38v14M12 45h16" stroke={c.ribbon} strokeWidth="2.2" />
+          <path d="M20 38c-2.5-4-6-3.5-5-1.5s3 1.5 5 1.5c2 0 4-.5 5-1.5s-2.5-2.5-5 1.5z" fill={c.ribbon} />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/** Trineo de Santa que cruza las páginas públicas a ratos al azar: cada vuelo
+ *  elige altura, sentido (de un lado u otro), una ligera subida o bajada y
+ *  cuántos regalitos suelta (1–4, de colores, con paracaídas). Dos renos al
+ *  galope (Rudolph delante), Santa saludando, estela de chispas.
  *  Fijo, no intercepta clics y se apaga con prefers-reduced-motion. */
 export function Sleigh() {
-  if (reducedMotion()) return null;
+  const reduce = reducedMotion();
+  const ref = useRef(null);
+  const sackRef = useRef(null);
+  const [gifts, setGifts] = useState([]);
   const sparkColors = ['#f0c24b', '#fff7d6', '#f6a5c0', '#ffd86b'];
+
+  useEffect(() => {
+    if (reduce) return;
+    const el = ref.current;
+    let alive = true;
+    let anim;
+    let seq = 0;
+    const timers = [];
+    const wait = (ms) => new Promise(r => timers.push(setTimeout(r, ms)));
+
+    const dropGift = () => {
+      const r = sackRef.current?.getBoundingClientRect();
+      if (!alive || !r || r.x < 0 || r.x > innerWidth) return; // fuera de pantalla: no suelta
+      setGifts(g => [...g, {
+        id: ++seq,
+        x: r.x, y: r.y,
+        style: Math.floor(Math.random() * GIFT_STYLES.length),
+        size: Math.round(rand(16, 26)),
+        dur: Math.round(rand(6500, 10000)),
+        drift: Math.round(rand(-60, 60)),
+        sway: Math.round(rand(1100, 1800)),
+        fall: Math.round(innerHeight - r.y + 60),
+      }]);
+    };
+
+    (async () => {
+      await wait(rand(1500, 4000));
+      while (alive) {
+        if (!document.hidden) {
+          const dir = Math.random() < 0.5 ? -1 : 1; // -1 = hacia la izquierda
+          el.dataset.dir = dir;
+          el.style.top = `${rand(9, 40).toFixed(1)}vh`;
+          const w = el.offsetWidth;
+          const from = dir < 0 ? innerWidth + 40 : -w - 60;
+          const to = dir < 0 ? -w - 60 : innerWidth + 40;
+          const dur = rand(9000, 14000);
+          anim = el.animate([
+            { transform: `translate(${from}px, 0)`, opacity: 1 },
+            { transform: `translate(${to}px, ${rand(-60, 60).toFixed(0)}px)`, opacity: 1 },
+          ], { duration: dur, easing: 'linear' });
+          const drops = 1 + Math.floor(Math.random() * 4);
+          for (let i = 0; i < drops; i++) timers.push(setTimeout(dropGift, dur * rand(0.12, 0.85)));
+          await anim.finished.catch(() => {});
+        }
+        await wait(rand(6000, 18000));
+      }
+    })();
+
+    return () => { alive = false; timers.forEach(clearTimeout); anim?.cancel(); };
+  }, [reduce]);
+
+  if (reduce) return null;
   return (
-    <div className="season-sleigh" aria-hidden="true">
-      <div className="season-sleigh-wave">
-        <span className="season-trail" />
-        <span className="season-trail pink" />
-        <span className="season-sparkles">
-          {Array.from({ length: 12 }, (_, i) => (
-            <i key={i} style={{
-              animationDelay: `${(i * 0.11).toFixed(2)}s`,
-              animationDuration: `${(1.1 + (i % 3) * 0.35).toFixed(2)}s`,
-              top: `${((i * 9) % 28) - 10}px`,
-              fontSize: `${6 + (i % 4) * 3}px`,
-              color: sparkColors[i % sparkColors.length],
-            }}>{i % 3 ? '✦' : '•'}</i>
-          ))}
-        </span>
+    <>
+      <div ref={ref} className="season-sleigh" aria-hidden="true">
+        <div className="season-sleigh-flip">
+          <div className="season-sleigh-wave">
+            <span className="season-trail" />
+            <span className="season-trail pink" />
+            <span className="season-sparkles">
+              {Array.from({ length: 12 }, (_, i) => (
+                <i key={i} style={{
+                  animationDelay: `${(i * 0.11).toFixed(2)}s`,
+                  animationDuration: `${(1.1 + (i % 3) * 0.35).toFixed(2)}s`,
+                  top: `${((i * 9) % 28) - 10}px`,
+                  fontSize: `${6 + (i % 4) * 3}px`,
+                  color: sparkColors[i % sparkColors.length],
+                }}>{i % 3 ? '✦' : '•'}</i>
+              ))}
+            </span>
         <svg className="season-sleigh-art" viewBox="0 0 330 120">
           <defs>
             <linearGradient id="sx-fur" x1="0" y1="0" x2="0" y2="1">
@@ -292,23 +388,15 @@ export function Sleigh() {
             <circle cx="236.6" cy="41.6" r="3.1" fill="#fff" />
           </g>
         </svg>
-        {/* regalo en paracaídas que se suelta a mitad de vuelo */}
-        <div className="season-gift">
-          <div className="season-gift-sway">
-            <svg viewBox="0 0 40 56">
-              <g className="season-chute">
-                <path d="M4 20 C4 8 12 2 20 2 C28 2 36 8 36 20 C32 17 28 17 24 20 C22 17 18 17 16 20 C12 17 8 17 4 20 Z" fill="#fff" />
-                <path d="M16 20 C15 10 17 4 20 2 C23 4 25 10 24 20 C22 17 18 17 16 20 Z" fill="#f6a5c0" />
-                <path d="M5 20 L14 38 M20 20 V38 M35 20 L26 38" stroke="#b9a99a" strokeWidth="0.8" />
-              </g>
-              <rect x="12" y="38" width="16" height="14" rx="1.5" fill="#e8649a" />
-              <path d="M20 38v14M12 45h16" stroke="#f0c24b" strokeWidth="2.2" />
-              <path d="M20 38c-2.5-4-6-3.5-5-1.5s3 1.5 5 1.5c2 0 4-.5 5-1.5s-2.5-2.5-5 1.5z" fill="#f0c24b" />
-            </svg>
+            {/* punto del saco desde donde caen los regalos */}
+            <span ref={sackRef} className="season-sack-mark" />
           </div>
         </div>
       </div>
-    </div>
+      {gifts.map(g => (
+        <ParachuteGift key={g.id} gift={g} onDone={id => setGifts(list => list.filter(x => x.id !== id))} />
+      ))}
+    </>
   );
 }
 
