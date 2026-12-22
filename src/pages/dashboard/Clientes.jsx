@@ -4,13 +4,14 @@ import { Icon, Btn, StatusBadge, Avatar, Modal, Field, Input, Select, ListLoadin
 import { api_clients } from '../../lib/api';
 import { fmtMoney } from '../../lib/money';
 import { useAuth } from '../../hooks/useAuth.jsx';
+import { canEditClients } from '../../lib/permissions.js';
 
 export default function Clientes() {
   const { user } = useAuth();
   const [list, setList] = useState(null); // null = loading
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null);
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = canEditClients(user);
   const fmt = fmtMoney;
 
   const load = async () => {

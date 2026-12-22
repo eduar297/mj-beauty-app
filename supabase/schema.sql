@@ -33,6 +33,8 @@ alter table staff drop column if exists email;
 alter table staff add column if not exists photo_url text;
 -- Migration: horario semanal (jsonb { mon:{start,end}|null, tue:..., ... }).
 alter table staff add column if not exists weekly_hours jsonb default '{}'::jsonb;
+-- Migration: secciones del panel que ve cada empleada (null = solo Agenda y Clientes).
+alter table staff add column if not exists permissions text[];
 
 -- ───── Tabla: clients ───────────────────────────────────────────────
 create table if not exists clients (

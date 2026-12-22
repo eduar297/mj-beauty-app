@@ -10,10 +10,20 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     // Restaurar sesión desde localStorage
     const saved = localStorage.getItem('mj-user');
+    let savedUser = null;
     if (saved) {
-      try { setUser(JSON.parse(saved)); } catch {}
+      try { savedUser = JSON.parse(saved); setUser(savedUser); } catch {}
     }
     setLoading(false);
+    // Con internet, refresca rol y permisos; si cambiaron el PIN o la dieron de baja, cierra sesión.
+    // Sin internet (error de red) se queda con lo guardado.
+    if (savedUser?.id) {
+      api_staff.byIdAndPin(savedUser.id, savedUser.pin).then(({ data, error }) => {
+        if (error) return;
+        if (data) { setUser(data); localStorage.setItem('mj-user', JSON.stringify(data)); }
+        else { setUser(null); localStorage.removeItem('mj-user'); }
+      }).catch(() => {});
+    }
   }, []);
 
   const loginWithPin = async (staffId, pin) => {

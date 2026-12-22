@@ -4,6 +4,7 @@ import { Icon, Btn, Avatar, Modal, Field, Input, Select, ColorPicker, ListLoadin
 import PhotoCropEditor, { ASPECT_SQUARE } from '../../components/PhotoCropEditor.jsx';
 import { api_staff, api_services, api_staff_services, api_time_off } from '../../lib/api';
 import { fmtDuration } from '../../lib/duration';
+import { GRANTABLE_TABS } from '../../lib/permissions.js';
 import { DEFAULT_WEEKLY_HOURS, DAY_KEYS_ORDER, DAY_LABELS_ES, normalizeDayRanges } from '../../lib/availability.js';
 
 export default function Empleadas() {
@@ -252,6 +253,29 @@ function StaffForm({ initial, services, onSaved, onDelete }) {
         <Select value={f.role} onChange={e=>setF({...f, role:e.target.value})}
           options={[{value:'empleada',label:'Empleada'},{value:'admin',label:'Administrador/a'}]} />
       </Field>
+      {f.role === 'empleada' && (
+        <Field label="Qué puede ver y gestionar">
+          <div className="text-[11px] text-text-muted mb-2">
+            La Agenda la ve siempre. Si no marcas nada distinto, ve Clientes sin poder editar.
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {GRANTABLE_TABS.map(t => {
+              const perms = f.permissions ?? ['clientes'];
+              const on = perms.includes(t.id);
+              return (
+                <button key={t.id} type="button" aria-pressed={on}
+                  onClick={() => setF(p => {
+                    const cur = p.permissions ?? ['clientes'];
+                    return { ...p, permissions: on ? cur.filter(x => x !== t.id) : [...cur, t.id] };
+                  })}
+                  className={`text-[11px] px-2.5 py-1 rounded-full border cursor-pointer transition ${on ? 'border-gold text-gold font-semibold' : 'border-border text-text-muted hover:text-text-secondary hover:border-border-strong'}`}>
+                  {on ? '✓ ' : ''}{t.label}
+                </button>
+              );
+            })}
+          </div>
+        </Field>
+      )}
       <Field label="PIN (4 dígitos)">
         <Input value={f.pin} onChange={e=>setF({...f, pin:e.target.value.replace(/\D/g,'').slice(0,4)})} placeholder="1234" />
       </Field>

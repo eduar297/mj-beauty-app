@@ -14,19 +14,13 @@ import Finanzas from './dashboard/Finanzas.jsx';
 import Inventario from './dashboard/Inventario.jsx';
 import Resenas from './dashboard/Resenas.jsx';
 import Configuracion from './dashboard/Configuracion.jsx';
+import { TABS, canSee } from '../lib/permissions.js';
 
-const TABS = [
-  { id: 'agenda',        label: 'Agenda',        icon: 'calendar', roles: ['admin','empleada'] },
-  { id: 'clientes',      label: 'Clientes',      icon: 'users',    roles: ['admin','empleada'] },
-  { id: 'servicios',     label: 'Servicios',     icon: 'scissors', roles: ['admin'] },
-  { id: 'productos',     label: 'Productos',     icon: 'bag',      roles: ['admin'] },
-  { id: 'empleadas',     label: 'Empleadas',     icon: 'staff',    roles: ['admin'] },
-  { id: 'caja',          label: 'Caja',          icon: 'cash',     roles: ['admin'] },
-  { id: 'inventario',    label: 'Inventario',    icon: 'box',      roles: ['admin'] },
-  { id: 'finanzas',      label: 'Finanzas',      icon: 'chart',    roles: ['admin'] },
-  { id: 'resenas',       label: 'Reseñas',       icon: 'star',     roles: ['admin'] },
-  { id: 'configuracion', label: 'Personalización', icon: 'settings', roles: ['admin'] },
-];
+const PAGES = {
+  agenda: Agenda, clientes: Clientes, servicios: Servicios, productos: Productos,
+  empleadas: Empleadas, caja: Caja, finanzas: Finanzas, inventario: Inventario,
+  resenas: Resenas, configuracion: Configuracion,
+};
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
@@ -37,7 +31,7 @@ export default function Dashboard() {
   const [notifs, setNotifs] = useState([]); // [{ id, type, title, body, read_at, ... }]
   const [bellOpen, setBellOpen] = useState(false);
   const [toast, setToast] = useState(null); // notif item that just arrived
-  const allowed = TABS.filter(t => t.roles.includes(user?.role));
+  const allowed = TABS.filter(t => canSee(user, t.id));
   const unreadCount = notifs.filter(n => !n.read_at).length;
 
   useEffect(() => {
@@ -220,16 +214,11 @@ export default function Dashboard() {
         <main className="flex-1 overflow-auto p-4 sm:p-7 pb-24 md:pb-7">
           <Routes>
             <Route index element={<Agenda />} />
-            <Route path="agenda" element={<Agenda />} />
-            <Route path="clientes" element={<Clientes />} />
-            <Route path="servicios" element={<Servicios />} />
-            <Route path="productos" element={<Productos />} />
-            <Route path="empleadas" element={<Empleadas />} />
-            <Route path="caja" element={<Caja />} />
-          <Route path="finanzas" element={<Finanzas />} />
-          <Route path="inventario" element={<Inventario />} />
-            <Route path="resenas" element={<Resenas />} />
-            <Route path="configuracion" element={<Configuracion />} />
+            {/* Solo se montan las secciones permitidas: escribir la URL a mano no salta el permiso. */}
+            {allowed.map(t => {
+              const Page = PAGES[t.id];
+              return <Route key={t.id} path={t.id} element={<Page />} />;
+            })}
           </Routes>
         </main>
 

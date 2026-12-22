@@ -29,8 +29,8 @@ export const api_staff = {
   // Verifica que el PIN coincida con la empleada seleccionada.
   byIdAndPin: (id, pin) =>
     supabase.from('staff').select('*').eq('id', id).eq('pin', pin).eq('active', true).maybeSingle(),
-  create: (data) => supabase.from('staff').insert(data).select().single(),
-  update: (id, data) => supabase.from('staff').update(data).eq('id', id).select().single(),
+  create: (data) => stripUnknownCols(data, (d) => supabase.from('staff').insert(d).select().single()),
+  update: (id, data) => stripUnknownCols(data, (d) => supabase.from('staff').update(d).eq('id', id).select().single()),
   remove: (id) => supabase.from('staff').update({ active: false }).eq('id', id),
   uploadPhoto: async (file, name) => {
     // Avatar redondo, 30–80px en UI. 800px wide cubre hi-DPI con margen.
