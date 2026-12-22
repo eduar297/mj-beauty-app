@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { Icon, Avatar } from '../components/ui.jsx';
 import { api_notifications } from '../lib/api';
-import { useSeason, Lights, SantaHat, SeasonIcon } from '../components/Season.jsx';
+import { useSeason, Lights, SantaHat, SeasonIcon, Snow } from '../components/Season.jsx';
 import Agenda from './dashboard/Agenda.jsx';
 import Clientes from './dashboard/Clientes.jsx';
 import Servicios from './dashboard/Servicios.jsx';
@@ -88,6 +88,8 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-bg">
+      {/* Nevada suave: menos copos que en la web pública, es la herramienta de trabajo. */}
+      {season?.decor === 'snow' && <Snow count={12} />}
       {/* Desktop sidebar */}
       <aside className="hidden md:flex flex-col w-[220px] flex-shrink-0 bg-[var(--sidebar-bg)] border-r border-border">
         <div className="px-6 py-7 border-b border-border flex items-center gap-2.5 relative">
@@ -123,7 +125,8 @@ export default function Dashboard() {
       {drawer && (
         <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur md:hidden" onClick={() => setDrawer(false)}>
           <aside className="absolute inset-y-0 left-0 w-64 bg-[var(--sidebar-bg)] border-r border-border slide-in-left flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="px-5 py-6 border-b border-border flex justify-between items-center">
+            <div className="px-5 py-6 border-b border-border flex justify-between items-center relative">
+              {season && <Lights count={9} />}
               <div className="font-serif text-lg font-bold text-gold">MJ Beauty</div>
               <button onClick={() => setDrawer(false)} className="text-text-muted"><Icon name="close" size={20} /></button>
             </div>
