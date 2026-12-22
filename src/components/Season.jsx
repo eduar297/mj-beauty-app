@@ -126,79 +126,187 @@ export function SantaHat({ size = 34, className = '' }) {
   );
 }
 
-/** Reno al galope (silueta). Dibujado mirando a la derecha y volteado para
- *  que mire a la izquierda, hacia donde vuela el trineo. Las patas se mueven
- *  por pares desfasados; `nose` = Rudolph con la nariz roja que brilla. */
-function Deer({ x = 0, nose = false, phase = 0 }) {
+/** Reno volador mirando a la izquierda (hacia donde vuela el trineo).
+ *  Patas delanteras y traseras galopan en contrafase; el cuerpo sube y baja
+ *  al ritmo del galope; los cascabeles del collar se mueven. `nose` = Rudolph. */
+function Deer({ x, y, nose = false, delay = 0 }) {
+  const d = (extra = 0) => ({ animationDelay: `${(delay + extra).toFixed(2)}s` });
+  const leg = (cls, path, hoof, far, extra) => (
+    <g className={`season-leg ${cls}`} style={d(extra)}>
+      <path d={path} stroke={far ? '#4a2c1a' : '#6b4128'} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d={hoof} stroke="#21150d" strokeWidth="3.8" strokeLinecap="round" />
+    </g>
+  );
   return (
-    <g transform={`translate(${x + 46} 14) scale(-1 1)`}>
-      <g fill="#2a1f1a">
-        <path className="season-leg" style={{ animationDelay: `${phase}s` }} d="M11 18l-6 12 2.6 1.6 6-10z" />
-        <path className="season-leg alt" style={{ animationDelay: `${phase}s` }} d="M15.5 19l-1.2 12h3.2l1.4-11z" />
-        <path className="season-leg alt" style={{ animationDelay: `${phase}s` }} d="M26.5 19l1.2 12h3.2l-1.4-11z" />
-        <path className="season-leg" style={{ animationDelay: `${phase}s` }} d="M30 18l6 11-2.6 1.6-6-10z" />
-        <ellipse cx="20" cy="15" rx="12.5" ry="6" />
-        <path d="M8.5 12L1 7l1.4 6.4z" />
-        <path d="M29.5 13.5l5.5-8.5 4.2 2.8-5.4 8.4z" />
-        <path d="M34.5 4.5c2.6-2.8 7.4-3 9.6-.4 1.2 1.6-.6 4-3.6 4.2-3 .2-7.2-1.6-6-3.8z" />
+    <g transform={`translate(${x} ${y})`}>
+      <g className="season-deer" style={d()}>
+        {/* patas del lado de allá (más oscuras, detrás del cuerpo) */}
+        {leg('front', 'M34 36 L32 46 L30 55', 'M30 55 L27.5 56.5', true, 0.08)}
+        {leg('back', 'M62 35 L65 44 L63 54', 'M63 54 L60.5 55.5', true, 0.08)}
+        {/* cola */}
+        <circle cx="67" cy="25" r="3.2" fill="#fff" />
+        {/* cuerpo */}
+        <path d="M24 30 C24 22 33 19 45 19 C57 19 66 23 66 30 C66 38 57 41 45 41 C33 41 24 38 24 30 Z" fill="url(#sx-fur)" />
+        <path d="M30 37 C38 42 54 42 61 37 C57 41 50 42 45 42 C38 42 33 40 30 37 Z" fill="#d8b48c" />
+        <path d="M27 28 C23 22 20 16 19 11 L27 9 C29 15 32 20 36 23 Z" fill="url(#sx-fur)" />
+        {/* cabeza */}
+        <path d="M27 9 C26 4 21 2 16 3 C11 4 6 6 4 9 C3 12 7 14 12 13 C17 13 22 14 25 12 C27 11 27 10 27 9 Z" fill="url(#sx-fur)" />
+        <path d="M4 9 C3 12 7 14 11 13 C9 12 7 10 8 8 C6 8 5 8 4 9 Z" fill="#d8b48c" />
+        <path d="M24 4 L31 1 L27 7 Z" fill="#6b4128" />
+        <path d="M25.5 4.2 L29.5 2.3 L27.2 5.6 Z" fill="#e8a7a0" />
+        <g stroke="#c9a26b" strokeWidth="1.8" strokeLinecap="round" fill="none">
+          <path d="M21 3 C20 -3 23 -8 28 -10 M23 -3 L18 -6 M25.5 -7 L25 -12" />
+          <path d="M24 3 C27 -2 32 -4 36 -4 M30 -3 L32 -8" />
+        </g>
+        <circle cx="15" cy="6" r="1.3" fill="#1b120c" />
+        <circle cx="15.4" cy="5.6" r="0.45" fill="#fff" />
+        {nose ? (
+          <>
+            <circle className="season-nose-glow" cx="4" cy="9.5" r="7" fill="#ff2d3f" />
+            <circle cx="4" cy="9.5" r="2.6" fill="url(#sx-nose)" />
+          </>
+        ) : (
+          <circle cx="4" cy="9.5" r="1.8" fill="#2a1a10" />
+        )}
+        {/* arnés: collar con cascabeles y cincha con hebilla */}
+        <path d="M20 14 C23 18 29 20 33 20" stroke="#b3202f" strokeWidth="3" strokeLinecap="round" fill="none" />
+        <g className="season-bells" style={d(0.2)}>
+          {[[23, 17.6], [27.2, 19.4], [31.2, 20.2]].map(([cx, cy]) => (
+            <circle key={cx} cx={cx} cy={cy + 1.6} r="1.7" fill="#f0c24b" stroke="#b8862b" strokeWidth="0.5" />
+          ))}
+        </g>
+        <path d="M44 19 C43 27 43 34 44 41" stroke="#b3202f" strokeWidth="3.4" fill="none" />
+        <rect x="41.6" y="27" width="4.8" height="4" rx="0.8" fill="#f0c24b" />
+        {/* patas del lado de acá */}
+        {leg('front', 'M30 36 L28 46 L26 55', 'M26 55 L23.5 56.5', false, 0)}
+        {leg('back', 'M58 36 L61 45 L59 55', 'M59 55 L56.5 56.5', false, 0)}
       </g>
-      <g stroke="#2a1f1a" strokeWidth="1.3" fill="none" strokeLinecap="round">
-        <path d="M36.5 2.5L34 -3.5M35.4 0l-3.8-1.2M39.5 2L41 -4M40.2 0.4l3.8-1.4" />
-      </g>
-      {nose && <circle className="season-nose" cx="44.2" cy="5" r="2" fill="#ff2d3f" />}
     </g>
   );
 }
 
-/** Trineo de Santa que cruza la parte alta de la pantalla (de derecha a izquierda): renos
- *  al galope, Rudolph con la nariz encendida, Santa saludando, estela de
- *  chispas y un regalo que cae a mitad de camino. Fijo, no intercepta clics. */
+/** Trineo de Santa que cruza la franja alta de las páginas públicas, de
+ *  derecha a izquierda: dos renos al galope (Rudolph delante con la nariz
+ *  encendida), Santa saludando con las riendas en la otra mano, saco con
+ *  regalos, estela de chispas y un regalo que baja en paracaídas.
+ *  Fijo, no intercepta clics y se apaga con prefers-reduced-motion. */
 export function Sleigh() {
   if (reducedMotion()) return null;
+  const sparkColors = ['#f0c24b', '#fff7d6', '#f6a5c0', '#ffd86b'];
   return (
     <div className="season-sleigh" aria-hidden="true">
       <div className="season-sleigh-wave">
+        <span className="season-trail" />
+        <span className="season-trail pink" />
         <span className="season-sparkles">
-          {Array.from({ length: 7 }, (_, i) => (
-            <i key={i} style={{ animationDelay: `${(i * 0.17).toFixed(2)}s`, top: `${(i * 7) % 20}px` }}>✦</i>
+          {Array.from({ length: 12 }, (_, i) => (
+            <i key={i} style={{
+              animationDelay: `${(i * 0.11).toFixed(2)}s`,
+              animationDuration: `${(1.1 + (i % 3) * 0.35).toFixed(2)}s`,
+              top: `${((i * 9) % 28) - 10}px`,
+              fontSize: `${6 + (i % 4) * 3}px`,
+              color: sparkColors[i % sparkColors.length],
+            }}>{i % 3 ? '✦' : '•'}</i>
           ))}
         </span>
-        <svg viewBox="0 0 190 62">
-          {/* vuela hacia la izquierda: Rudolph va primero */}
-          <Deer x={0} nose />
-          <Deer x={48} phase={0.12} />
-          {/* riendas */}
-          <path d="M44 20h10M92 22L117 31" stroke="#2a1f1a" strokeWidth="1.3" fill="none" />
-          {/* trineo */}
-          <path d="M118 48c0-9 5-13 14-13h28c6 0 9 3 9 9v4h-51z" fill="#c62a3b" />
-          <path d="M133 38h26v4h-26z" fill="#e0b64b" />
-          <path d="M114 51h60c2.2 0 2.2 3.2 0 3.2h-58c-4.4 0-7.6-3.2-7.6-6.6 0 2.2 2.6 3.4 5.6 3.4z" fill="#8f1f2c" />
-          {/* saco de regalos */}
-          <circle cx="152" cy="28" r="9.5" fill="#2f6f45" />
-          <path d="M146.5 22.5l5.5-6 5.5 6z" fill="#2f6f45" />
-          <path d="M152 18.5v19M142.5 28h19" stroke="#9fd3b2" strokeWidth="1.4" />
-          {/* Santa */}
-          <path d="M122 36c0-6 3.5-9 7-9s7 3 7 9z" fill="#c62a3b" />
-          <circle cx="129" cy="22" r="6" fill="#f3d9c0" />
-          <path d="M123 21c0-5 3.5-8 6.5-8 3.2 0 6.2 2.6 5.8 6.6l-5.8-2.2-6.5 3.6z" fill="#c62a3b" />
-          <circle cx="135.5" cy="18.5" r="2.4" fill="#fdf8f4" />
-          <path d="M124.5 25.5c3 3.6 7 3.6 9.6 0l-1.2 7h-7.4z" fill="#fdf8f4" />
-          {/* brazo saludando */}
-          <g className="season-wave-arm">
-            <path d="M126 30l-6-9" stroke="#c62a3b" strokeWidth="3.4" strokeLinecap="round" />
-            <circle cx="119.5" cy="20" r="2.3" fill="#fdf8f4" />
+        <svg className="season-sleigh-art" viewBox="0 0 330 120">
+          <defs>
+            <linearGradient id="sx-fur" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#a06c48" /><stop offset="1" stopColor="#6b4128" />
+            </linearGradient>
+            <linearGradient id="sx-red" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#e8404f" /><stop offset="1" stopColor="#a3172a" />
+            </linearGradient>
+            <linearGradient id="sx-coat" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#e63a4b" /><stop offset="1" stopColor="#b01f30" />
+            </linearGradient>
+            <radialGradient id="sx-nose" cx="0.35" cy="0.35" r="0.7">
+              <stop offset="0" stopColor="#ffb3b3" /><stop offset="0.45" stopColor="#ff2d3f" /><stop offset="1" stopColor="#b0001a" />
+            </radialGradient>
+          </defs>
+
+          {/* tiros y riendas */}
+          <g fill="none" strokeLinecap="round">
+            <path d="M50 64 C70 66 90 62 111 57" stroke="#7a4a2a" strokeWidth="1.4" />
+            <path d="M128 68 C150 72 170 77 190 82" stroke="#7a4a2a" strokeWidth="1.4" />
+            <path d="M233 70 C190 70 140 58 110 51" stroke="#5a2e1e" strokeWidth="0.9" />
+            <path d="M233 70 C180 68 90 52 30 45" stroke="#5a2e1e" strokeWidth="0.9" />
           </g>
-          {/* mano que sujeta las riendas, hacia delante */}
-          <path d="M126 33l-8-2" stroke="#c62a3b" strokeWidth="3.4" strokeLinecap="round" />
-          <circle cx="117" cy="31" r="2" fill="#fdf8f4" />
+
+          <Deer x={6} y={34} nose delay={0} />
+          <Deer x={84} y={38} delay={0.16} />
+
+          {/* patín con voluta delante y soportes */}
+          <g stroke="#d6a740" strokeLinecap="round" fill="none">
+            <path d="M318 104 H200 C186 104 180 96 182 88 C184 82 192 82 193 88 C194 92 190 94 188 91" strokeWidth="3.4" />
+            <path d="M214 96 V104 M300 96 V104" strokeWidth="3" />
+          </g>
+
+          {/* respaldo, saco y regalos (detrás de Santa) */}
+          <path d="M292 74 C292 60 300 54 310 54 C317 54 320 60 320 68 V74 Z" fill="#9e1626" />
+          <path d="M292 74 C292 60 300 54 310 54 C317 54 320 60 320 68" stroke="#f0c24b" strokeWidth="1.6" fill="none" />
+          <path d="M276 74 C270 58 278 44 292 44 C306 44 313 58 307 74 Z" fill="#6e4227" />
+          <path d="M281 52 C286 50 291 50 296 52" stroke="#c9a26b" strokeWidth="1.6" fill="none" />
+          <g>
+            <rect x="279" y="33" width="13" height="13" rx="1.2" fill="#e8649a" />
+            <path d="M285.5 33v13M279 39.5h13" stroke="#f0c24b" strokeWidth="2" />
+            <rect x="293" y="28" width="11" height="16" rx="1.2" fill="#3b82f6" />
+            <path d="M298.5 28v16M293 35h11" stroke="#fff" strokeWidth="1.8" />
+            <path d="M298.5 28c-2.5-4-6-3.5-5-1.5s3 1.5 5 1.5c2 0 4-.5 5-1.5s-2.5-2.5-5 1.5z" fill="#fff" />
+          </g>
+
+          {/* caja del trineo */}
+          <path d="M198 96 C190 86 191 70 204 66 C212 64 217 70 220 74 L300 74 C311 74 318 81 318 90 V96 Z" fill="url(#sx-red)" />
+          <g stroke="#f0c24b" fill="none" strokeLinecap="round">
+            <path d="M220 74 H302 C311 74 318 81 318 90" strokeWidth="2.2" />
+            <path d="M204 70 C198 74 198 84 206 86 C212 87 213 80 208 79" strokeWidth="2" />
+            <path d="M240 86 C246 80 256 80 262 86 C268 92 278 92 284 86" strokeWidth="1.6" />
+          </g>
+          <circle cx="262" cy="86" r="1.6" fill="#f0c24b" />
+
+          {/* Santa */}
+          <path d="M234 74 C234 58 243 50 255 50 C267 50 276 58 276 74 Z" fill="url(#sx-coat)" />
+          <path d="M255 52 V71" stroke="#fff" strokeWidth="2.4" />
+          <path d="M235 66 H275" stroke="#1b120c" strokeWidth="3.4" />
+          <rect x="251" y="63.8" width="8" height="4.6" rx="0.8" fill="none" stroke="#f0c24b" strokeWidth="1.4" />
+          <rect x="232" y="71" width="46" height="5" rx="2.5" fill="#fff" />
+          {/* brazo con las riendas, hacia delante */}
+          <path d="M250 62 L236 70" stroke="#c62a3b" strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="234" cy="70.5" r="2.9" fill="#fff" />
+          {/* cara, barba y gorro */}
+          <circle cx="255" cy="42" r="8" fill="#f6d5bf" />
+          <circle cx="250" cy="45" r="2" fill="#f2a1a8" opacity="0.7" />
+          <circle cx="260" cy="45" r="2" fill="#f2a1a8" opacity="0.7" />
+          <path d="M250.5 40.5 q1.5 -1.5 3 0 M256.5 40.5 q1.5 -1.5 3 0" stroke="#1b120c" strokeWidth="1" fill="none" strokeLinecap="round" />
+          <path d="M245 43 C245 56 250 62 255 62 C260 62 265 56 265 43 C262 47 248 47 245 43 Z" fill="#fff" />
+          <path d="M249 53 q6 3 12 0" stroke="#e7ddd2" strokeWidth="1" fill="none" />
+          <circle cx="255" cy="43.5" r="1.8" fill="#e88d7a" />
+          <path d="M249 47 C251 45 254 45 255 46.5 C256 45 259 45 261 47 C259 49 256 48.5 255 47.5 C254 48.5 251 49 249 47 Z" fill="#f3efe9" />
+          <path d="M247 33 C248 22 256 17 265 19 C272 21 277 28 279 34 L266 33 Z" fill="url(#sx-coat)" />
+          <rect x="245" y="31.5" width="21" height="5" rx="2.5" fill="#fff" />
+          <circle className="season-pompom" cx="280" cy="34" r="3.6" fill="#fff" />
+          {/* brazo que saluda */}
+          <g className="season-wave-arm">
+            <path d="M246 57 L238 45" stroke="#c62a3b" strokeWidth="5" strokeLinecap="round" />
+            <circle cx="238" cy="45" r="2.8" fill="#fff" />
+            <circle cx="236.6" cy="41.6" r="3.1" fill="#fff" />
+          </g>
         </svg>
-        {/* regalo que se suelta a mitad de vuelo */}
-        <svg className="season-gift" viewBox="0 0 20 20">
-          <rect x="2" y="7" width="16" height="12" rx="1.5" fill="#e8649a" />
-          <rect x="1" y="5" width="18" height="4" rx="1" fill="#d14d84" />
-          <path d="M10 5v14" stroke="#f0b429" strokeWidth="2.4" />
-          <path d="M10 5c-2-4-6-4-6-1.5S8 5 10 5c2 0 6-1 6-3.5S12 1 10 5z" fill="#f0b429" />
-        </svg>
+        {/* regalo en paracaídas que se suelta a mitad de vuelo */}
+        <div className="season-gift">
+          <div className="season-gift-sway">
+            <svg viewBox="0 0 40 56">
+              <g className="season-chute">
+                <path d="M4 20 C4 8 12 2 20 2 C28 2 36 8 36 20 C32 17 28 17 24 20 C22 17 18 17 16 20 C12 17 8 17 4 20 Z" fill="#fff" />
+                <path d="M16 20 C15 10 17 4 20 2 C23 4 25 10 24 20 C22 17 18 17 16 20 Z" fill="#f6a5c0" />
+                <path d="M5 20 L14 38 M20 20 V38 M35 20 L26 38" stroke="#b9a99a" strokeWidth="0.8" />
+              </g>
+              <rect x="12" y="38" width="16" height="14" rx="1.5" fill="#e8649a" />
+              <path d="M20 38v14M12 45h16" stroke="#f0c24b" strokeWidth="2.2" />
+              <path d="M20 38c-2.5-4-6-3.5-5-1.5s3 1.5 5 1.5c2 0 4-.5 5-1.5s-2.5-2.5-5 1.5z" fill="#f0c24b" />
+            </svg>
+          </div>
+        </div>
       </div>
     </div>
   );
