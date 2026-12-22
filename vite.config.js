@@ -40,7 +40,8 @@ export default defineConfig(({ mode }) => {
     jevDevApi(env.TYPESAFE_API_KEY),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['assets/favicon.ico', 'assets/apple-touch-icon-180x180.png'],
+      // globPatterns ya incluye los íconos; añadirlos dos veces rompe el precache de Workbox.
+      includeManifestIcons: false,
       manifest: {
         name: 'MJ Beauty — Salón',
         short_name: 'MJ Beauty',
@@ -62,8 +63,47 @@ export default defineConfig(({ mode }) => {
       workbox: {
         // Cachea HTML/CSS/JS y los assets estáticos para arranque instantáneo offline.
         globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,webp,woff2}'],
-        // No cachear las llamadas a Supabase: deben ser siempre frescas.
         navigateFallbackDenylist: [/^\/api\//, /supabase\.co/],
+        runtimeCaching: [
+          {
+            // Google Fonts tarda segundos con mala señal y bloquea la carga: se guarda una vez.
+            urlPattern: ({ url }) => url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'google-fonts',
+              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // Lecturas de Supabase: red primero; si la señal no responde en 3 s,
+            // se enseña lo último guardado. Las escrituras (POST/PATCH) no pasan por aquí.
+            // La consulta del PIN se excluye para no guardar PINs en el teléfono.
+            urlPattern: ({ url }) =>
+              url.hostname.endsWith('.supabase.co') &&
+              url.pathname.startsWith('/rest/v1/') &&
+              !url.search.includes('pin='),
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'supabase-data',
+              networkTimeoutSeconds: 3,
+              expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            // Fotos de servicios, productos y empleadas: se bajan una vez.
+            urlPattern: ({ url }) =>
+              url.hostname.endsWith('.supabase.co') &&
+              url.pathname.startsWith('/storage/v1/object/public/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'supabase-fotos',
+              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],

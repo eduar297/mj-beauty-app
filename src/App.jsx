@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './hooks/useAuth.jsx';
 import { FxProvider } from './hooks/useFx.jsx';
@@ -17,6 +17,23 @@ function ProtectedRoute({ children }) {
   }, [user, loading, nav]);
   if (loading) return <div className="h-screen grid place-items-center text-text-muted">Cargando…</div>;
   return user ? children : null;
+}
+
+function OfflineBanner() {
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, []);
+  if (online) return null;
+  return (
+    <div role="status" className="fixed bottom-0 inset-x-0 z-[100] bg-text text-bg text-center text-sm py-2 px-4">
+      Sin conexión · ves los últimos datos guardados. Para guardar cambios hace falta internet.
+    </div>
+  );
 }
 
 export default function App() {
@@ -38,6 +55,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard/*" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       </Routes>
+      <OfflineBanner />
       </FxProvider>
     </AuthProvider>
   );
