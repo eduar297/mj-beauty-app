@@ -172,43 +172,166 @@ details[open] > summary > svg { transform: rotate(90deg); }
   50%      { opacity: 0.22; }
 }
 
-/* Trineo: cruza la pantalla, sube y baja un poco, y descansa entre pasadas. */
-/* Vuela por la banda baja del hero (sobre el banco de nieve), nunca por
-   encima del logo, y por detrás del contenido (z-10) por si acaso. */
+/* Trineo: cruza la franja alta de la pantalla cada ~28 s en todas las páginas
+   públicas, ondulando. Fijo, por debajo de los modales y sin interceptar clics. */
 .season-sleigh {
-  position: absolute;
-  bottom: clamp(14px, 3vh, 40px);   /* rasante sobre el banco de nieve */
+  position: fixed;
+  top: clamp(70px, 14vh, 140px);
   left: 0;
   pointer-events: none;
-  z-index: 5;
-  animation: seasonFly 26s ease-in-out infinite;
+  z-index: 44;
+  animation: seasonFly 28s linear infinite;
+  animation-delay: 3s;
+  opacity: 0;
   will-change: transform;
 }
-.season-sleigh > svg {
-  display: block;
-  width: clamp(92px, 16vw, 170px);
-  height: auto;
-  animation: seasonBob 2.6s ease-in-out infinite;
+.season-sleigh-wave {
+  position: relative;
+  animation: seasonWave 7s ease-in-out infinite;
 }
-.season-sleigh-trail {
-  position: absolute;
-  top: 60%;
-  right: 100%;
-  width: clamp(80px, 14vw, 170px);
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, transparent, rgba(240, 180, 41, 0.55));
-  filter: blur(1.5px);
+.season-sleigh-wave > svg:first-of-type {
+  display: block;
+  width: clamp(110px, 18vw, 190px);
+  height: auto;
+  animation: seasonBob 1.3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18));
 }
 @keyframes seasonFly {
   0%        { transform: translateX(-30vw); opacity: 0; }
-  6%        { opacity: 1; }
-  44%       { opacity: 1; }
+  4%        { opacity: 1; }
+  46%       { opacity: 1; }
   50%, 100% { transform: translateX(125vw); opacity: 0; }
+}
+@keyframes seasonWave {
+  0%, 100% { transform: translateY(0); }
+  25%      { transform: translateY(-18px); }
+  75%      { transform: translateY(14px); }
 }
 @keyframes seasonBob {
   0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50%      { transform: translateY(-10px) rotate(2deg); }
+  50%      { transform: translateY(-5px) rotate(2deg); }
+}
+
+/* Patas al galope: cada pata gira desde la cadera; los pares van desfasados. */
+.season-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: seasonGallop 0.5s ease-in-out infinite alternate;
+}
+.season-leg.alt { animation-name: seasonGallopAlt; }
+@keyframes seasonGallop    { from { transform: rotate(-22deg); } to { transform: rotate(18deg); } }
+@keyframes seasonGallopAlt { from { transform: rotate(18deg); }  to { transform: rotate(-22deg); } }
+
+/* Nariz de Rudolph */
+.season-nose {
+  filter: drop-shadow(0 0 3px #ff2d3f);
+  animation: seasonNose 0.9s ease-in-out infinite alternate;
+}
+@keyframes seasonNose { from { opacity: 0.55; } to { opacity: 1; filter: drop-shadow(0 0 6px #ff2d3f); } }
+
+/* Santa saluda con la mano */
+.season-wave-arm {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: seasonHandWave 0.7s ease-in-out infinite alternate;
+}
+@keyframes seasonHandWave { from { transform: rotate(-14deg); } to { transform: rotate(22deg); } }
+
+/* Estela de chispas doradas que se quedan atrás y se apagan */
+.season-sparkles {
+  position: absolute;
+  left: 4px;
+  top: 34%;
+  width: 0;
+  height: 26px;
+}
+.season-sparkles > i {
+  position: absolute;
+  left: 0;
+  font-style: normal;
+  font-size: 11px;
+  color: #f0b429;
+  text-shadow: 0 0 6px rgba(240, 180, 41, 0.9);
+  animation: seasonSparkle 1.2s ease-out infinite;
+}
+@keyframes seasonSparkle {
+  from { transform: translate(0, 0) scale(1); opacity: 1; }
+  to   { transform: translate(-70px, 10px) scale(0.2) rotate(120deg); opacity: 0; }
+}
+
+/* Regalo que se suelta a mitad del vuelo (mismo ciclo que el trineo) */
+.season-gift {
+  position: absolute;
+  left: 76%;
+  top: 30%;
+  width: clamp(14px, 2vw, 20px);
+  height: auto;
+  opacity: 0;
+  animation: seasonGiftDrop 28s linear infinite;
+  animation-delay: 3s;
+}
+@keyframes seasonGiftDrop {
+  0%, 20%   { transform: translate(0, 0) rotate(0); opacity: 0; }
+  21%       { opacity: 1; }
+  33%       { transform: translate(-40px, 45vh) rotate(260deg); opacity: 1; }
+  36%, 100% { transform: translate(-46px, 52vh) rotate(300deg); opacity: 0; }
+}
+
+/* Santa que se asoma por abajo a la izquierda, saluda y se esconde */
+.season-peek {
+  position: fixed;
+  left: 12px;
+  bottom: 0;
+  width: clamp(64px, 9vw, 96px);
+  pointer-events: none;
+  z-index: 44;
+  transform: translateY(110%);
+  animation: seasonPeek 24s ease-in-out infinite;
+  animation-delay: 12s;
+}
+.season-peek > svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 -2px 6px rgba(0, 0, 0, 0.15)); }
+@keyframes seasonPeek {
+  0%, 62%   { transform: translateY(110%) rotate(0); }
+  67%       { transform: translateY(2%) rotate(-6deg); }
+  70%, 84%  { transform: translateY(6%) rotate(4deg); }
+  89%, 100% { transform: translateY(110%) rotate(0); }
+}
+.season-peek-hand {
+  transform-box: fill-box;
+  transform-origin: 30% 100%;
+  animation: seasonHandWave 0.45s ease-in-out infinite alternate;
+}
+.season-peek-pompom {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: seasonSwing 1.6s ease-in-out infinite;
+}
+.season-peek-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonBlink 4s infinite;
+}
+@keyframes seasonBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+.season-peek-bubble {
+  position: absolute;
+  left: 78%;
+  top: -4px;
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 12px 12px 12px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #b01729;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  animation: seasonBubble 24s ease-in-out infinite;
+  animation-delay: 12s;
+}
+@keyframes seasonBubble {
+  0%, 69%   { opacity: 0; transform: scale(0.6); }
+  72%, 83%  { opacity: 1; transform: scale(1); }
+  86%, 100% { opacity: 0; transform: scale(0.6); }
 }
 
 /* Pill festivo (saludo de temporada) */
@@ -228,7 +351,7 @@ details[open] > summary > svg { transform: rotate(90deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .season-snow, .season-sleigh { display: none; }
+  .season-snow, .season-sleigh, .season-peek { display: none; }
 }
 
 /* Bolas colgando del borde de una sección */

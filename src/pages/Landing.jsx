@@ -3,8 +3,9 @@ import { useState, useEffect, useRef } from 'react';
 import { Icon, Modal, GoldDivider, BeforeAfterPair, PhotoTile, Lightbox, photosToSlides, Stars, Avatar, Field, Input, Textarea, Btn } from '../components/ui.jsx';
 import PublicBookingForm, { readLocalIdentity, saveLocalIdentity } from '../components/PublicBookingForm.jsx';
 import ProductCard from '../components/ProductCard.jsx';
-import { useSeason, Snow, Lights, SantaHat, Sleigh, SnowBank, SeasonIcon, Baubles, SnowCap } from '../components/Season.jsx';
+import { useSeason, Snow, Lights, SantaHat, SnowBank, SeasonIcon, Baubles, SnowCap } from '../components/Season.jsx';
 import { api_service_photos, api_settings, api_products, api_reviews, api_clients } from '../lib/api';
+import { christmasCountdown } from '../lib/season';
 
 export default function Landing() {
   const nav = useNavigate();
@@ -92,7 +93,6 @@ export default function Landing() {
         <section className="sm:min-h-[88vh] flex items-start sm:items-center justify-center px-4 pt-8 pb-12 sm:py-20 sm:px-10 relative overflow-hidden">
           {/* <img src="/assets/hero-bg.png" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover opacity-20 dark:opacity-40 pointer-events-none" /> */}
           <div className="absolute inset-0 bg-gradient-to-b from-bg via-transparent to-bg pointer-events-none" />
-          {season && <Sleigh />}
           {season?.id === 'navidad' && <SnowBank />}
           <div className="relative z-10 max-w-3xl text-center w-full">
             <div className="relative w-44 h-44 sm:w-32 sm:h-32 mx-auto mb-5">
@@ -102,7 +102,7 @@ export default function Landing() {
             <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
               {season && (
                 <span className="season-pill">
-                  <SeasonIcon season={season} /> {season.greeting}
+                  <SeasonIcon season={season} /> {season.id === 'navidad' ? (christmasCountdown() || season.greeting) : season.greeting}
                 </span>
               )}
               <span className="inline-flex items-center gap-2 border border-border-strong rounded-full px-4 py-1 text-[11px] text-gold uppercase tracking-widest">

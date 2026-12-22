@@ -33,3 +33,14 @@ export function resolveSeason(mode = 'auto', date = new Date()) {
   if (mode && mode !== 'auto') return SEASONS.find(s => s.id === mode) || null;
   return getSeason(date);
 }
+
+/** Texto de cuenta atrás para Navidad: "Faltan 4 días para Navidad",
+ *  "¡Mañana es Navidad!", "¡Feliz Navidad!" el 25; null el resto del año. */
+export function christmasCountdown(date = new Date()) {
+  if (date.getMonth() !== 11) return null;
+  const days = 25 - date.getDate();
+  if (days < 0) return null;
+  if (days === 0) return '¡Feliz Navidad!';
+  if (days === 1) return '¡Mañana es Navidad!';
+  return `Faltan ${days} días para Navidad`;
+}

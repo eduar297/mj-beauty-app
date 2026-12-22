@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Routes, Route, useNavigate } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { useSeason, Sleigh, PeekingSanta } from './components/Season.jsx';
 import { AuthProvider, useAuth } from './hooks/useAuth.jsx';
 import { FxProvider } from './hooks/useFx.jsx';
 import Landing from './pages/Landing.jsx';
@@ -36,6 +37,14 @@ function OfflineBanner() {
   );
 }
 
+// Trineo y Santa asomándose en todas las páginas públicas (no en el panel ni el login).
+function SeasonOverlay() {
+  const season = useSeason();
+  const { pathname } = useLocation();
+  if (season?.id !== 'navidad' || pathname.startsWith('/dashboard') || pathname === '/login') return null;
+  return <><Sleigh /><PeekingSanta /></>;
+}
+
 export default function App() {
   useEffect(() => {
     const theme = localStorage.getItem('mj-theme') || 'rose';
@@ -55,6 +64,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard/*" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       </Routes>
+      <SeasonOverlay />
       <OfflineBanner />
       </FxProvider>
     </AuthProvider>

@@ -126,16 +126,17 @@ export function SantaHat({ size = 34, className = '' }) {
   );
 }
 
-/** Reno al galope (silueta), mirando a la derecha. */
-function Deer({ x = 0 }) {
+/** Reno al galope (silueta), mirando a la derecha. Las patas se mueven
+ *  por pares desfasados; `nose` = Rudolph con la nariz roja que brilla. */
+function Deer({ x = 0, nose = false, phase = 0 }) {
   return (
     <g transform={`translate(${x} 14)`}>
       <g fill="#2a1f1a">
+        <path className="season-leg" style={{ animationDelay: `${phase}s` }} d="M11 18l-6 12 2.6 1.6 6-10z" />
+        <path className="season-leg alt" style={{ animationDelay: `${phase}s` }} d="M15.5 19l-1.2 12h3.2l1.4-11z" />
+        <path className="season-leg alt" style={{ animationDelay: `${phase}s` }} d="M26.5 19l1.2 12h3.2l-1.4-11z" />
+        <path className="season-leg" style={{ animationDelay: `${phase}s` }} d="M30 18l6 11-2.6 1.6-6-10z" />
         <ellipse cx="20" cy="15" rx="12.5" ry="6" />
-        <path d="M11 19l-6 11 2.6 1.6 6-10z" />
-        <path d="M15.5 20l-1.2 11h3.2l1.4-10z" />
-        <path d="M26.5 20l1.2 11h3.2l-1.4-10z" />
-        <path d="M30 19l6 10-2.6 1.6-6-9z" />
         <path d="M8.5 12L1 7l1.4 6.4z" />
         <path d="M29.5 13.5l5.5-8.5 4.2 2.8-5.4 8.4z" />
         <path d="M34.5 4.5c2.6-2.8 7.4-3 9.6-.4 1.2 1.6-.6 4-3.6 4.2-3 .2-7.2-1.6-6-3.8z" />
@@ -143,37 +144,91 @@ function Deer({ x = 0 }) {
       <g stroke="#2a1f1a" strokeWidth="1.3" fill="none" strokeLinecap="round">
         <path d="M36.5 2.5L34 -3.5M35.4 0l-3.8-1.2M39.5 2L41 -4M40.2 0.4l3.8-1.4" />
       </g>
+      {nose && <circle className="season-nose" cx="44.2" cy="5" r="2" fill="#ff2d3f" />}
     </g>
   );
 }
 
-/** Trineo de Santa que cruza la pantalla cada tanto, con estela de polvo mágico. */
+/** Trineo de Santa que cruza la parte alta de la pantalla cada tanto: renos
+ *  al galope, Rudolph con la nariz encendida, Santa saludando, estela de
+ *  chispas y un regalo que cae a mitad de camino. Fijo, no intercepta clics. */
 export function Sleigh() {
   if (reducedMotion()) return null;
   return (
     <div className="season-sleigh" aria-hidden="true">
-      <svg viewBox="0 0 190 62">
-        <Deer x={0} />
-        <Deer x={48} />
-        {/* riendas */}
-        <path d="M44 20h10M92 22h16" stroke="#2a1f1a" strokeWidth="1.3" fill="none" />
-        {/* trineo */}
-        <path d="M118 48c0-9 5-13 14-13h28c6 0 9 3 9 9v4h-51z" fill="#c62a3b" />
-        <path d="M133 38h26v4h-26z" fill="#e0b64b" />
-        <path d="M114 51h60c2.2 0 2.2 3.2 0 3.2h-58c-4.4 0-7.6-3.2-7.6-6.6 0 2.2 2.6 3.4 5.6 3.4z" fill="#8f1f2c" />
-        {/* saco de regalos */}
-        <circle cx="152" cy="28" r="9.5" fill="#2f6f45" />
-        <path d="M146.5 22.5l5.5-6 5.5 6z" fill="#2f6f45" />
-        <path d="M152 18.5v19M142.5 28h19" stroke="#9fd3b2" strokeWidth="1.4" />
-        {/* Santa */}
-        <path d="M122 36c0-6 3.5-9 7-9s7 3 7 9z" fill="#c62a3b" />
-        <circle cx="129" cy="22" r="6" fill="#f3d9c0" />
-        <path d="M123 21c0-5 3.5-8 6.5-8 3.2 0 6.2 2.6 5.8 6.6l-5.8-2.2-6.5 3.6z" fill="#c62a3b" />
-        <circle cx="135.5" cy="18.5" r="2.4" fill="#fdf8f4" />
-        <path d="M124.5 25.5c3 3.6 7 3.6 9.6 0l-1.2 7h-7.4z" fill="#fdf8f4" />
-        <path d="M136 32l8-4" stroke="#f3d9c0" strokeWidth="3.4" strokeLinecap="round" />
+      <div className="season-sleigh-wave">
+        <span className="season-sparkles">
+          {Array.from({ length: 7 }, (_, i) => (
+            <i key={i} style={{ animationDelay: `${(i * 0.17).toFixed(2)}s`, top: `${(i * 7) % 20}px` }}>✦</i>
+          ))}
+        </span>
+        <svg viewBox="0 0 190 62">
+          <Deer x={0} phase={0.12} />
+          <Deer x={48} nose />
+          {/* riendas */}
+          <path d="M44 20h10M92 22h16" stroke="#2a1f1a" strokeWidth="1.3" fill="none" />
+          {/* trineo */}
+          <path d="M118 48c0-9 5-13 14-13h28c6 0 9 3 9 9v4h-51z" fill="#c62a3b" />
+          <path d="M133 38h26v4h-26z" fill="#e0b64b" />
+          <path d="M114 51h60c2.2 0 2.2 3.2 0 3.2h-58c-4.4 0-7.6-3.2-7.6-6.6 0 2.2 2.6 3.4 5.6 3.4z" fill="#8f1f2c" />
+          {/* saco de regalos */}
+          <circle cx="152" cy="28" r="9.5" fill="#2f6f45" />
+          <path d="M146.5 22.5l5.5-6 5.5 6z" fill="#2f6f45" />
+          <path d="M152 18.5v19M142.5 28h19" stroke="#9fd3b2" strokeWidth="1.4" />
+          {/* Santa */}
+          <path d="M122 36c0-6 3.5-9 7-9s7 3 7 9z" fill="#c62a3b" />
+          <circle cx="129" cy="22" r="6" fill="#f3d9c0" />
+          <path d="M123 21c0-5 3.5-8 6.5-8 3.2 0 6.2 2.6 5.8 6.6l-5.8-2.2-6.5 3.6z" fill="#c62a3b" />
+          <circle cx="135.5" cy="18.5" r="2.4" fill="#fdf8f4" />
+          <path d="M124.5 25.5c3 3.6 7 3.6 9.6 0l-1.2 7h-7.4z" fill="#fdf8f4" />
+          {/* brazo saludando */}
+          <g className="season-wave-arm">
+            <path d="M126 30l-6-9" stroke="#c62a3b" strokeWidth="3.4" strokeLinecap="round" />
+            <circle cx="119.5" cy="20" r="2.3" fill="#fdf8f4" />
+          </g>
+          <path d="M136 32l8-4" stroke="#f3d9c0" strokeWidth="3.4" strokeLinecap="round" />
+        </svg>
+        {/* regalo que se suelta a mitad de vuelo */}
+        <svg className="season-gift" viewBox="0 0 20 20">
+          <rect x="2" y="7" width="16" height="12" rx="1.5" fill="#e8649a" />
+          <rect x="1" y="5" width="18" height="4" rx="1" fill="#d14d84" />
+          <path d="M10 5v14" stroke="#f0b429" strokeWidth="2.4" />
+          <path d="M10 5c-2-4-6-4-6-1.5S8 5 10 5c2 0 6-1 6-3.5S12 1 10 5z" fill="#f0b429" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/** Santa que se asoma por la esquina de abajo, saluda con "¡Jo, jo, jo!"
+ *  y se vuelve a esconder. Decorativo: no intercepta clics. */
+export function PeekingSanta() {
+  if (reducedMotion()) return null;
+  return (
+    <div className="season-peek" aria-hidden="true">
+      <span className="season-peek-bubble">¡Jo, jo, jo!</span>
+      <svg viewBox="0 0 100 100">
+        {/* mano saludando */}
+        <g className="season-peek-hand">
+          <path d="M84 88l6-22" stroke="#c62a3b" strokeWidth="9" strokeLinecap="round" />
+          <circle cx="91" cy="62" r="7" fill="#fdf8f4" />
+        </g>
+        {/* gorro */}
+        <path d="M22 44c0-22 14-34 30-34 14 0 22 8 26 18l-8 16z" fill="#d6283b" />
+        <path d="M70 26c8-2 14 2 16 10" stroke="#d6283b" strokeWidth="9" strokeLinecap="round" fill="none" />
+        <circle className="season-peek-pompom" cx="87" cy="38" r="6" fill="#fdf8f4" />
+        {/* cara */}
+        <circle cx="50" cy="56" r="20" fill="#f3d9c0" />
+        <rect x="18" y="38" width="64" height="11" rx="5.5" fill="#fdf8f4" />
+        <circle className="season-peek-eye" cx="43" cy="56" r="2.4" fill="#2a1f1a" />
+        <circle className="season-peek-eye" cx="57" cy="56" r="2.4" fill="#2a1f1a" />
+        <circle cx="37" cy="63" r="3.6" fill="#f2a1a8" opacity="0.7" />
+        <circle cx="63" cy="63" r="3.6" fill="#f2a1a8" opacity="0.7" />
+        <circle cx="50" cy="62" r="3.4" fill="#e88d7a" />
+        {/* barba */}
+        <path d="M28 64c2 20 12 32 22 32s20-12 22-32c-6 5-12 6-22 6s-16-1-22-6z" fill="#fdf8f4" />
+        <path d="M41 70c3 3 15 3 18 0" stroke="#e7ddd2" strokeWidth="2" fill="none" strokeLinecap="round" />
       </svg>
-      <span className="season-sleigh-trail" />
     </div>
   );
 }
