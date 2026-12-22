@@ -1,0 +1,12 @@
+{
+  "appId": "app.mjbeauty.salon",
+  "appName": "MJ Beauty",
+  "webDir": "dist",
+  "server": {
+    "url": "https://mj-beauty-app.vercel.app/dashboard",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#fdf8f4"
+  }
+}
